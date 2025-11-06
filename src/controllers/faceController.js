@@ -1,3 +1,4 @@
+import Emotion from "../models/emotionlog.js";
 import { FaceService } from "../services/faceService.js";
 import fs from "fs";
 
@@ -10,7 +11,6 @@ export const initializeModels = async () => {
 export const registerFace = async (req, res) => {
   try {
     const { name } = req.body;
-      console.log('name vanoonn noktteeee-===-==',req.file)
     if (!name || !req.file) return res.status(400).json({ error: "Name and image required" });
 
     const result = await faceService.registerFace(name, req.file.path);
@@ -22,9 +22,11 @@ export const registerFace = async (req, res) => {
 };
 
 export const recognizeFace = async (req, res) => {
-  console.log('hlooo how are you -=-=-=-=',req.file.path)
   try {
     if (!req.file) return res.status(400).json({ error: "Image required" });
+
+    const { emotion } = req.body; 
+    console.log(emotion,'emotion-=-=')
 
     const result = await faceService.recognizeFace(req.file.path);
     fs.unlinkSync(req.file.path);
@@ -32,10 +34,15 @@ export const recognizeFace = async (req, res) => {
     if (!result.success) {
       return res.status(404).json({ message: result.message });
     }
+    await Emotion.create({
+      user: result.match,
+      emotion: emotion || "neutral",
+    });
 
-    res.json({ match: result.match });
+    res.json({ match: result.match, emotion });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 };
+
 
