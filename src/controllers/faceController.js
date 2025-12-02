@@ -26,7 +26,6 @@ export const recognizeFace = async (req, res) => {
     if (!req.file) return res.status(400).json({ error: "Image required" });
 
     const { emotion } = req.body; 
-    console.log(emotion,'emotion-=-=')
 
     const result = await faceService.recognizeFace(req.file.path);
     fs.unlinkSync(req.file.path);
